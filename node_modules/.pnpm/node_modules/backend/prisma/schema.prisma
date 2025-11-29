@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int                @id @default(autoincrement())
+  username    String             @unique
+  email       String             @unique
+  password    String
+  createdAt   DateTime           @default(now())
+
+  // Relação para comunidades que o usuário é dono
+  ownedCommunities Community[]
+
+  // Relação para as comunidades em que o usuário é membro
+  communityMemberships CommunityMember[]
+}
+
+model Community {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?
+  photoUrl    String?
+  ownerId     Int
+  owner       User      @relation(fields: [ownerId], references: [id])
+  members     CommunityMember[]
+  createdAt   DateTime  @default(now())
+}
+
+model CommunityMember {
+  userId      Int
+  communityId Int
+  role        Role      @default(MEMBER)
+  joinedAt    DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id])
+  community   Community @relation(fields: [communityId], references: [id])
+
+  @@id([userId, communityId])
+}
+
+enum Role {
+  OWNER
+  MODERATOR
+  MEMBER
+}
+

@@ -1,1 +1,3 @@
-"packages:\n  - \"frontend\"\n  - \"backend\"" 
+packages:
+  - 'backend'
+  - 'frontend'
